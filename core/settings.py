@@ -1,5 +1,3 @@
-from random import randint
-
 class Settings():
     def __init__(self):
         # ---Static settings---
