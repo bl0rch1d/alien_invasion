@@ -1,7 +1,6 @@
 import sys
 import time
 import pygame
-import sched
 
 from time import sleep
 from random import randint
@@ -24,10 +23,6 @@ def check_keydown_events(event, ai_settings, screen, stats, sb, ship, aliens, bu
         sys.exit()
     if event.key == pygame.K_p:
         start_game(ai_settings, screen, stats, sb, ship, aliens, bullets)
-    # if event.key == pygame.K_r:
-    #     ai_settings.game_active = False
-    #     sleep(0.5)
-    #     start_game(ai_settings, screen, stats, sb, ship, aliens, bullets)
 
 
 # ---Bullets firing and quantity limitation---
@@ -122,10 +117,6 @@ def create_alien(ai_settings, screen, aliens, alien_number, row_number):
     alien.rect.x = alien.x
     alien.rect.y = alien.rect.height + 2 * alien.rect.height * row_number
     aliens.add(alien)
-    # print(alien.coordinates)
-    # print(alien.x)
-    # print("X: " + str(alien.rect.x))
-    # print("Y: " + str(alien.rect.y))
 
 
 # ---Fleet creation---
@@ -135,7 +126,6 @@ def create_fleet(ai_settings, screen, ship, aliens):
     alien = Alien(ai_settings, screen)
     number_aliens_x = get_number_aliens_x(ai_settings, alien.rect.width)
     number_rows = get_number_rows(ai_settings, ship.rect.height, alien.rect.height)
-    # number_rows = 2
     
     # ---Create the fleet of aliens---
     for row_number in range(number_rows):
@@ -172,7 +162,6 @@ def update_bullets(ai_settings, screen, stats, sb, ship, aliens, bullets, poweru
     for bullet in bullets.copy():
         if bullet.rect.bottom <= 0:
             bullets.remove(bullet)
-    # print(len(bullets))
     check_bullet_alien_collisions(ai_settings, screen, stats, sb, ship, aliens, bullets, powerups)
     
 
@@ -183,12 +172,11 @@ def check_bullet_alien_collisions(ai_settings, screen, stats, sb, ship, aliens, 
     collisions = pygame.sprite.groupcollide(bullets, aliens, True, True)
 
     if collisions:
-        for aliens in collisions.values():
-            stats.score += ai_settings.alien_points * len(aliens)
+        for hit_aliens in collisions.values():
+            stats.score += ai_settings.alien_points * len(hit_aliens)
             sb.prep_score()
-            for alien in aliens:
+            for alien in hit_aliens:
                 create_powerup(ai_settings, screen, powerups, alien)
-                # print(alien.coordinates)
         check_high_score(stats, sb)
 
     if len(aliens) == 0:
@@ -273,26 +261,25 @@ def check_high_score(stats, sb):
 
 
 def create_powerup(ai_settings, screen, powerups, alien):
-    powerup_probability_factor = randint(0, 101)
+    powerup_probability_factor = randint(0, 100)
     alienX = alien.coordinates[0]
     alienY = alien.coordinates[1]
     if powerup_probability_factor > ai_settings.powerup_probability_range:
         powerup = PowerUp(ai_settings, screen, alienX, alienY)
-        print("Powerup probability factor = " + str(powerup_probability_factor))
         powerups.add(powerup)
 
 
 # ---Define powerup type via random---
 def get_powerup_type(ai_settings):
-    powerup_type_factor = randint(0, 101)
-                
+    powerup_type_factor = randint(0, 99)
+
     if powerup_type_factor < 25:
         ai_settings.mega_bullet_active = True
     elif powerup_type_factor < 50:
         ai_settings.super_sonic_bullets_active = True
     elif powerup_type_factor < 75:
         ai_settings.alien_freezing_active = True
-    elif powerup_type_factor < 100:
+    else:
         ai_settings.additional_ship_active = True
 
 
@@ -300,14 +287,14 @@ def get_powerup_type(ai_settings):
 def activate_powerup(ai_settings, sb, stats):
 
     # ---Mega Bullet---
-    if ai_settings.mega_bullet_active and int(time.time()) < ai_settings.current_time + 3:
+    if ai_settings.mega_bullet_active and time.time() < ai_settings.current_time + 3:
         ai_settings.bullet_width = 300
     else:
        ai_settings.mega_bullet_active = False
        ai_settings.bullet_width = 3
 
     # ---Super Sonic bullets---
-    if ai_settings.super_sonic_bullets_active and int(time.time()) < ai_settings.current_time + 3:
+    if ai_settings.super_sonic_bullets_active and time.time() < ai_settings.current_time + 3:
         ai_settings.bullet_speed_factor = 4
         ai_settings.bullets_allowed = 20
     else:
@@ -316,7 +303,7 @@ def activate_powerup(ai_settings, sb, stats):
         ai_settings.bullets_allowed = 10
 
     # ---Aliens freezing---
-    if ai_settings.alien_freezing_active and int(time.time()) < ai_settings.current_time + 4:
+    if ai_settings.alien_freezing_active and time.time() < ai_settings.current_time + 4:
         ai_settings.alien_speed_factor = 0
     else:
         ai_settings.alien_freezing_active = False
@@ -334,19 +321,14 @@ def activate_powerup(ai_settings, sb, stats):
 
 # ---Handle powerups by ship---
 def check_powerup_collisions(ai_settings, screen, ship, powerups, bullets, sb, stats):
-    rect_x = list(range(ship.rect.x + 60))
-    rect_right_x = ship.rect.x + 60
-    rect_hitbox = rect_x[ship.rect.x:rect_right_x]
-
     for powerup in powerups:
         if powerup.rect.bottom >= ship.rect.top:
-            if powerup.rect.x in rect_hitbox:
+            if ship.rect.x <= powerup.rect.x <= ship.rect.x + 60:
                 
                 # ---Powerup type initialization---
                 get_powerup_type(ai_settings)
 
                 ai_settings.current_time = time.time()
-                ai_settings.current_time = int(ai_settings.current_time)
 
                 powerups.remove(powerup)
 

@@ -1,6 +1,5 @@
 import pygame
 from pygame.sprite import Sprite
-from random import randint
 
 class PowerUp(Sprite):
     def __init__(self, ai_settings, screen, alienX, alienY):

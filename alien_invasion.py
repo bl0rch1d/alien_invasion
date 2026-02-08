@@ -48,5 +48,5 @@ def run_game():
         gf.screen_update(ai_settings, screen, stats, sb, ship, aliens, bullets, play_button, powerups)
 
 
-
-run_game()
+if __name__ == '__main__':
+    run_game()

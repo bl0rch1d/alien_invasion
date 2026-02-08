@@ -14,10 +14,10 @@ class Alien(Sprite):
         # ---Start each new alien near the top of the screen---
         self.rect.x = self.rect.width
         self.rect.y = self.rect.height
-        self.coordinates = (0, 0)
 
         # ---Store the alien exact position---
         self.x = float(self.rect.x)
+        self.coordinates = (self.rect.x, self.rect.y)
 
     # ---Check if alien reached the edge of the screen---
     def check_edges(self):

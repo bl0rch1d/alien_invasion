@@ -5,7 +5,7 @@ class Bullet(Sprite):
     def __init__(self, ai_settings, screen, ship):
 
         # ---create a bullet obj at the ship current position---
-        super().__init__(self, Bullet)
+        super().__init__()
         self.screen = screen
         self.ai_settings = ai_settings
         self.ship = ship
